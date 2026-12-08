@@ -12,6 +12,7 @@ import requests
 
 import commands
 import config
+import heard
 
 
 # Global dictionary to track unacknowledged messages
@@ -149,6 +150,7 @@ def start():
 
     while True:
         for frame in ki.read(min_frames=1):
+            heard.log_frame(frame)  # log everything heard to heard.db (never raises or blocks)
             try:
                 if config.RAW_PACKET_DISPLAY:
                     print(f"{COLOR_RAW}RAW PACKET:{COLOR_RESET} {frame}")

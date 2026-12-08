@@ -1,6 +1,19 @@
-# TC²-BBS APRS Version
+# IRO APRS BBS
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B1OZ22Z)
+The Iowa Radio Operators (IRO) version of the APRS BBS. This is a fork of
+[TC²-BBS APRS Version](https://github.com/TheCommsChannel/TC2-APRS-BBS) by The Comms Channel, used and
+licensed under the GNU GPL v3 (see `LICENSE`). Credit for the original BBS goes to The Comms Channel; if you
+find it useful, please consider [supporting the original project](https://github.com/TheCommsChannel/TC2-APRS-BBS).
+
+## What's different from upstream
+
+| Change | Details |
+|---|---|
+| **Heard-packet log** | Every frame the radio hears is saved to a separate `heard.db`, not just messages addressed to the BBS. See [Heard packets](#heard-packets-heard-db). `aprs.db` and all BBS commands work exactly as before. |
+
+Everything below is the original documentation, updated for this fork.
+
+---
 
 This is the TC²-BBS for APRS. The system allows for basic mail messages for specific users and bulletin boards. 
 This is an APRS BBS only because it uses the APRS protocol and it's not meant to be used on the nationwide APRS freq 144.390MHz.
@@ -32,8 +45,8 @@ coming soon. This software is experimental and could have bugs. Bug reports and 
    
    ```sh
    cd ~
-   git clone https://github.com/TheCommsChannel/TC2-APRS-BBS.git
-   cd TC2-APRS-BBS
+   git clone https://github.com/Iowa-Radio-Operators/IRO-APRS-BBS.git
+   cd IRO-APRS-BBS
    ```
 
 2. Set up a Python virtual environment:  
@@ -81,6 +94,15 @@ coming soon. This software is experimental and could have bugs. Bug reports and 
    
    **[RAW_PACKET_DISPLAY]**  
    Display RAW packet data on the terminal - "True" to display or "False" to not display 
+
+   **[HEARD_ENABLED]**  
+   "True" (default) to log every packet heard into `heard.db`, "False" to turn that off. See [Heard packets](#heard-packets-heard-db)
+
+   **[HEARD_DB_PATH]**  
+   Where the heard-packet database is stored (default `heard.db`, created automatically next to `aprs.db`)
+
+   **[HEARD_RETENTION_DAYS]**  
+   Packets older than this many days are deleted automatically (default 30). Set to 0 to keep everything
 
 ### [OPTIONAL] Steps for Bluetooth TNC Radio Users 
 
@@ -149,6 +171,25 @@ This command will post an urgent bulletin which will have the BBS send out a bul
 supported devices. It needs to be sent in the following format:  
 ```PU <text>```  
 Example: ```PU Highway 12 closed. Use alternate routes.```
+
+## Heard packets (heard.db)
+
+`aprs.db` only stores what is addressed to the BBS (bulletins and mail). With `HEARD_ENABLED = True`
+(the default) the BBS also saves **every frame the radio hears**, including positions, status, bulletins,
+telemetry and messages between other stations, to a separate file, `heard.db`, in the same folder you run
+`main.py` from.
+
+- Table `heard`: `timestamp` (UTC), `source`, `destination`, `path`, `type`, `addressee`, `text`, `raw`.
+  `type` is the decoded APRS packet type (`Message`, `PositionReport`, `StatusReport`, ...) or `UNDECODED`.
+- It does not slow the BBS down: frames are handed to a background thread that decodes and writes them,
+  in batches. If logging ever fails (full disk, bad path, a database error) a `[heard]` message is printed and
+  the BBS carries on; if packets arrive faster than they can be written, the extras are dropped, never the BBS.
+- Old packets are pruned hourly according to `HEARD_RETENTION_DAYS`.
+- On a hard stop (e.g. `kill`/`systemctl stop`) the last couple of seconds of packets may not be saved.
+  A normal Ctrl-C saves everything.
+- To turn it off, set `HEARD_ENABLED = False` in `config.ini` and restart.
+- `heard.db` is a normal SQLite file. Open it with any SQLite tool (DB Browser for SQLite, `sqlite3`,
+  Python's `sqlite3` module) to review what was heard. A read-only web viewer for both databases is planned.
 
 ## Automatically run at boot
 
