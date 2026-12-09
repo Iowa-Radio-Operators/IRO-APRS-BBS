@@ -137,7 +137,7 @@ coming soon. This software is experimental and could have bugs. Bug reports and 
 Run the server with:
 
 ```sh
-python main.py
+python aprs-bbs.py
 ```
 
 Be sure you've followed the Python virtual environment steps above and activated it with `source venv/bin/activate` before running.
@@ -177,7 +177,7 @@ Example: ```PU Highway 12 closed. Use alternate routes.```
 `aprs.db` only stores what is addressed to the BBS (bulletins and mail). With `HEARD_ENABLED = True`
 (the default) the BBS also saves **every frame the radio hears**, including positions, status, bulletins,
 telemetry and messages between other stations, to a separate file, `heard.db`, in the same folder you run
-`main.py` from.
+`aprs-bbs.py` from.
 
 - Table `heard`: `timestamp` (UTC), `source`, `destination`, `path`, `type`, `addressee`, `text`, `raw`.
   `type` is the decoded APRS packet type (`Message`, `PositionReport`, `StatusReport`, ...) or `UNDECODED`.
