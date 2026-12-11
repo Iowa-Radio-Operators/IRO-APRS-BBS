@@ -1,5 +1,6 @@
 import database
 import aprs_comm
+import heard
 import threading
 import time
 
@@ -29,6 +30,7 @@ def main():
 
     print("Initializing database...")
     database.init_db()
+    heard.start()
 
     # Start periodic bulletin cleanup in a separate thread
     cleanup_thread = threading.Thread(target=scheduled_cleanup, daemon=True)

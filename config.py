@@ -32,3 +32,8 @@ RAW_PACKET_DISPLAY = config.getboolean("DEFAULT", "RAW_PACKET_DISPLAY", fallback
 KISS_INTERFACE = config.get("DEFAULT", "KISS_INTERFACE", fallback="TCP").upper()
 SERIAL_PORT = config.get("DEFAULT", "SERIAL_PORT", fallback="/dev/rfcomm0")
 SERIAL_BAUDRATE = config.getint("DEFAULT", "SERIAL_BAUDRATE", fallback=9600)
+
+# Log every frame heard (not just ones addressed to the BBS) into a separate database.
+HEARD_ENABLED = config.getboolean("DEFAULT", "HEARD_ENABLED", fallback=True)
+HEARD_DB_PATH = config.get("DEFAULT", "HEARD_DB_PATH", fallback="heard.db")
+HEARD_RETENTION_DAYS = config.getint("DEFAULT", "HEARD_RETENTION_DAYS", fallback=30)
