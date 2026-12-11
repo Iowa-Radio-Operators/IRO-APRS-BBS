@@ -1,7 +1,8 @@
-aprs.db
+*.db
 tocalls_cache.json
 venv/
 .venv
 .idea
 __pycache__/
 config.ini
+.python-version
