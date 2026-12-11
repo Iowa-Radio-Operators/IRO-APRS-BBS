@@ -9,3 +9,4 @@ heard.db
 .env
 web.env
 .pytest_cache/
+.python-version
