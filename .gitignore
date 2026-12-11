@@ -6,3 +6,6 @@ venv/
 __pycache__/
 config.ini
 heard.db
+.env
+web.env
+.pytest_cache/

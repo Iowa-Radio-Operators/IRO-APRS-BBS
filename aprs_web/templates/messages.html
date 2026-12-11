@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager_nav %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ f.q }}" placeholder="Search text">
+  <input name="sender" value="{{ f.sender }}" placeholder="From callsign">
+  <input name="recipient" value="{{ f.recipient }}" placeholder="To callsign">
+  <button>Filter</button>
+  <a href="{{ url_for('main.messages') }}">Reset</a>
+</form>
+{{ pager_nav(pager) }}
+<table>
+  <thead><tr><th>#</th><th>When</th><th>From</th><th>To</th><th>Message</th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+    <tr>
+      <td class="muted">{{ m.id }}</td>
+      <td class="nowrap">{{ m.timestamp|localtime }}</td>
+      <td><a href="{{ url_for('main.mailbox', callsign=m.sender) }}">{{ m.sender }}</a></td>
+      <td><a href="{{ url_for('main.mailbox', callsign=m.recipient) }}">{{ m.recipient }}</a></td>
+      <td>{{ m.text }}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing matches.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ pager_nav(pager) }}
+{% endblock %}

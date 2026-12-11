@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager_nav %}
+{% block title %}Heard{% endblock %}
+{% block content %}
+<h1>Heard on frequency</h1>
+{% if not st.available %}
+  <div class="notice">
+    <p><b>No heard-packet data yet.</b> The BBS only keeps traffic addressed to it. To log everything
+    the radio hears, run <code>listener/heard_listener.py</code> (see the README); this page fills in as soon as it
+    creates <code>heard.db</code>.</p>
+  </div>
+{% else %}
+<section class="cards">
+  <div class="card"><b>{{ st.last_hour }}</b><span>packets, last hour</span></div>
+  <div class="card"><b>{{ st.last_24h }}</b><span>packets, last 24 h</span></div>
+  <div class="card"><b>{{ st.stations_24h }}</b><span>stations, last 24 h</span></div>
+  <div class="card"><b>{{ st.total }}</b><span>stored</span></div>
+</section>
+<p class="muted">Latest packet: {{ st.newest|localtime(true) if st.newest else 'none yet' }}
+  · Top stations (24 h):
+  {% for r in st.top_sources_24h %}<a href="{{ url_for('main.heard', source=r.call) }}">{{ r.call }}</a> ({{ r.n }}){{ ', ' if not loop.last }}{% else %}none{% endfor %}
+</p>
+
+{% set multi = st.channels|length > 1 %}
+<form class="filters" method="get">
+  {% if multi %}
+  <select name="channel">
+    <option value="">All channels</option>
+    {% for c in st.channels %}<option value="{{ c.channel }}" {{ 'selected' if f.channel == c.channel }}>{{ c.channel or 'default' }} ({{ c.n }})</option>{% endfor %}
+  </select>
+  {% endif %}
+  <input name="q" value="{{ f.q }}" placeholder="Search text">
+  <input name="source" value="{{ f.source }}" placeholder="From callsign">
+  <select name="type">
+    <option value="">All types</option>
+    {% for t in st.types %}
+      <option value="{{ t.type }}" {{ 'selected' if f.type == t.type }}>{{ t.type }} ({{ t.n }})</option>
+    {% endfor %}
+  </select>
+  <button>Filter</button>
+  <a href="{{ url_for('main.heard') }}">Reset</a>
+</form>
+{{ pager_nav(pager) }}
+<table>
+  <thead><tr>{% if multi %}<th>Channel</th>{% else %}<th>#</th>{% endif %}<th>When</th><th>From</th><th>To / path</th><th>Type</th><th>Content</th></tr></thead>
+  <tbody>
+  {% for r in data["items"] %}
+    <tr>
+      {% if multi %}<td><a class="badge" href="{{ url_for('main.heard', channel=r.channel) }}">{{ r.channel or 'default' }}</a></td>
+      {% else %}<td class="muted">{{ r.id }}</td>{% endif %}
+      <td class="nowrap">{{ r.timestamp|localtime(true) }}</td>
+      <td>{% if r.source %}<a href="{{ url_for('main.heard', source=r.source) }}">{{ r.source }}</a>{% else %}<span class="muted">?</span>{% endif %}</td>
+      <td class="mono">{{ r.destination or '' }}{% if r.path %} <span class="muted">via {{ r.path }}</span>{% endif %}</td>
+      <td><a class="badge" href="{{ url_for('main.heard', type=r.type) }}">{{ r.type }}</a></td>
+      <td class="mono">{% if r.type == 'Message' %}&rarr; <b>{{ r.addressee }}</b>: {% endif %}{{ r.text }}</td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="muted">Nothing matches.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ pager_nav(pager) }}
+{% endif %}
+{% endblock %}

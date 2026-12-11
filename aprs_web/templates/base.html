@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · {{ site_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('main.index') }}">{{ site_name }}</a>
+    <nav>
+      <a href="{{ url_for('main.index') }}">Overview</a>
+      <a href="{{ url_for('main.bulletins') }}">Bulletins</a>
+      <a href="{{ url_for('main.messages') }}">Messages</a>
+      <a href="{{ url_for('main.heard') }}">Heard</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap muted">
+  Times shown in {{ display_tz }} (BBS stores UTC) · {{ data_note }}
+</footer>
+</body>
+</html>

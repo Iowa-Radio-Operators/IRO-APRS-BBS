@@ -191,6 +191,39 @@ telemetry and messages between other stations, to a separate file, `heard.db`, i
 - `heard.db` is a normal SQLite file. Open it with any SQLite tool (DB Browser for SQLite, `sqlite3`,
   Python's `sqlite3` module) to review what was heard. A read-only web viewer for both databases is planned.
 
+## Web portal (aprs-web.py)
+
+The repo has two programs that run in two different places:
+
+| Program | Runs on | What it does |
+|---|---|---|
+| `aprs-bbs.py` | the BBS box, next to the radio/KISS TNC | The BBS itself. Same as upstream `main.py`, plus the `heard.db` log. |
+| `aprs-web.py` | the web server, forward facing | Read-only pages for bulletins, messages and everything heard. Never touches the radio, never writes to the BBS databases. |
+
+The web server fetches live data on every page load. To make that possible, run a small
+read-only data service on the BBS box (the same `aprs-web.py`, in `api` mode) and reach it
+over an SSH tunnel or VPN. Do not expose it to the internet.
+
+```sh
+pip install -r requirements-web.txt        # Flask, gunicorn, tzdata (the BBS needs none of these)
+
+# On the BBS box (loopback only; the password is the link secret):
+python aprs-web.py --mode api --bind 127.0.0.1:9000 --password LINKSECRET \
+    --db aprs.db --heard-db heard.db
+
+# On the web server (the tunnel makes 127.0.0.1:9000 reach the BBS box):
+ssh -N -L 9000:127.0.0.1:9000 user@bbs-box
+python aprs-web.py --remote-url http://127.0.0.1:9000 --remote-password LINKSECRET \
+    --bind 127.0.0.1:8000 --password WEBPASSWORD
+```
+
+Put nginx or Caddy with TLS in front of port 8000. `python aprs-web.py --help` lists every
+option; they can also be set with the `TC2_*` variables in `example_web.env`. The pages
+are timestamped in `America/Chicago` by default (`--tz` to change). Running both on one
+machine for a trial also works: skip `--remote-url` and pass `--db`/`--heard-db`.
+
+`python -m pytest tests` runs the portal's tests (needs `pytest` and `requirements-web.txt`).
+
 ## Automatically run at boot
 
 Instructions coming soon....

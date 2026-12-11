@@ -1,0 +1,11 @@
+{% macro pager_nav(pager) %}
+  {% if pager.pages > 1 %}
+  <nav class="pager">
+    {% if pager.page > 1 %}<a href="{{ pager.url(pager.page - 1) }}">&larr; Newer</a>{% endif %}
+    <span>Page {{ pager.page }} of {{ pager.pages }} · {{ pager.total }} total</span>
+    {% if pager.page < pager.pages %}<a href="{{ pager.url(pager.page + 1) }}">Older &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="muted">{{ pager.total }} total</p>
+  {% endif %}
+{% endmacro %}

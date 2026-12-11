@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<section class="cards">
+  <a class="card" href="{{ url_for('main.bulletins') }}"><b>{{ stats.bulletins }}</b><span>bulletins</span></a>
+  <a class="card urgent" href="{{ url_for('main.bulletins', urgent=1) }}"><b>{{ stats.urgent }}</b><span>urgent</span></a>
+  <a class="card" href="{{ url_for('main.messages') }}"><b>{{ stats.messages }}</b><span>messages</span></a>
+</section>
+
+<div class="cols">
+  <section>
+    <h2>Latest bulletins</h2>
+    {% for b in bulletins %}
+      <article class="item {{ 'urgent' if is_urgent(b) }}">
+        <div class="meta"><a href="{{ url_for('main.bulletins', poster=b.poster) }}">{{ b.poster }}</a> · {{ b.timestamp|localtime }}</div>
+        <p>{{ b.text }}</p>
+      </article>
+    {% else %}<p class="muted">No bulletins.</p>{% endfor %}
+  </section>
+  <section>
+    <h2>Latest messages</h2>
+    {% for m in messages %}
+      <article class="item">
+        <div class="meta">
+          <a href="{{ url_for('main.mailbox', callsign=m.sender) }}">{{ m.sender }}</a> &rarr;
+          <a href="{{ url_for('main.mailbox', callsign=m.recipient) }}">{{ m.recipient }}</a>
+          · {{ m.timestamp|localtime }}
+        </div>
+        <p>{{ m.text }}</p>
+      </article>
+    {% else %}<p class="muted">No messages.</p>{% endfor %}
+  </section>
+</div>
+
+<div class="cols">
+  <section>
+    <h2>Top posters</h2>
+    <ul class="plain">{% for r in stats.top_posters %}
+      <li><a href="{{ url_for('main.bulletins', poster=r.call) }}">{{ r.call }}</a> <span class="muted">{{ r.n }}</span></li>
+    {% else %}<li class="muted">None yet.</li>{% endfor %}</ul>
+  </section>
+  <section>
+    <h2>Most-addressed mailboxes</h2>
+    <ul class="plain">{% for r in stats.top_recipients %}
+      <li><a href="{{ url_for('main.mailbox', callsign=r.call) }}">{{ r.call }}</a> <span class="muted">{{ r.n }}</span></li>
+    {% else %}<li class="muted">None yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

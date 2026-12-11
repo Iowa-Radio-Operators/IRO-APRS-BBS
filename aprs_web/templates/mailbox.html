@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager_nav %}
+{% block title %}Mailbox {{ call }}{% endblock %}
+{% block content %}
+<h1>Mailbox: {{ call }}</h1>
+<p class="tabs">
+  {% for key, label in (('all', 'All'), ('in', 'Received'), ('out', 'Sent')) %}
+    <a class="{{ 'on' if box == key }}" href="{{ url_for('main.mailbox', callsign=call, box=key) }}">{{ label }}</a>
+  {% endfor %}
+  <a href="{{ url_for('main.bulletins', poster=call) }}">Bulletins posted by {{ call }}</a>
+</p>
+{{ pager_nav(pager) }}
+{% for m in rows %}
+  <article class="item">
+    <div class="meta">
+      <a href="{{ url_for('main.mailbox', callsign=m.sender) }}">{{ m.sender }}</a> &rarr;
+      <a href="{{ url_for('main.mailbox', callsign=m.recipient) }}">{{ m.recipient }}</a>
+      · {{ m.timestamp|localtime }} · #{{ m.id }}
+    </div>
+    <p>{{ m.text }}</p>
+  </article>
+{% else %}<p class="muted">No messages.</p>{% endfor %}
+{{ pager_nav(pager) }}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager_nav %}
+{% block title %}Bulletins{% endblock %}
+{% block content %}
+<h1>Bulletins</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ f.q }}" placeholder="Search text">
+  <input name="poster" value="{{ f.poster }}" placeholder="Poster callsign">
+  <label><input type="checkbox" name="urgent" value="1" {{ 'checked' if f.urgent }}> Urgent only</label>
+  <button>Filter</button>
+  <a href="{{ url_for('main.bulletins') }}">Reset</a>
+</form>
+{{ pager_nav(pager) }}
+<table>
+  <thead><tr><th>#</th><th>When</th><th>Poster</th><th>Bulletin</th></tr></thead>
+  <tbody>
+  {% for b in rows %}
+    <tr class="{{ 'urgent' if is_urgent(b) }}">
+      <td class="muted">{{ b.id }}</td>
+      <td class="nowrap">{{ b.timestamp|localtime }}</td>
+      <td><a href="{{ url_for('main.bulletins', poster=b.poster) }}">{{ b.poster }}</a></td>
+      <td>{{ b.text }}</td>
+    </tr>
+  {% else %}<tr><td colspan="4" class="muted">Nothing matches.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ pager_nav(pager) }}
+{% endblock %}
