@@ -1,0 +1,22 @@
+# Web server: forward-facing viewer. Fetches live data from the BBS box's data service.
+# Install:  sudo cp deploy/iro-aprs-web.service /etc/systemd/system/
+#           sudo mkdir -p /etc/iro-aprs && sudoedit /etc/iro-aprs/web.env  (see example_web.env, WEB SERVER block)
+#           sudo chmod 600 /etc/iro-aprs/web.env
+# Adjust User and the two paths to where the repo lives on that server.
+[Unit]
+Description=IRO APRS BBS web portal
+After=network.target
+
+[Service]
+Type=simple
+User=cjutting
+WorkingDirectory=/home/cjutting/IRO-APRS-BBS
+EnvironmentFile=/etc/iro-aprs/web.env
+ExecStart=/home/cjutting/IRO-APRS-BBS/.venv-web/bin/python aprs-web.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

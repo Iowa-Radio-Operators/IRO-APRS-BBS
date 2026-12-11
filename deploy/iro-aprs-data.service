@@ -1,0 +1,21 @@
+# BBS box: read-only data service for the web portal.
+# Install:  sudo cp deploy/iro-aprs-data.service /etc/systemd/system/
+#           sudo mkdir -p /etc/iro-aprs && sudo cp example_web.env /etc/iro-aprs/data.env
+#           sudo chmod 600 /etc/iro-aprs/data.env   # then edit the link secret
+[Unit]
+Description=IRO APRS BBS read-only data service
+After=network.target
+
+[Service]
+Type=simple
+User=cjutting
+WorkingDirectory=/home/cjutting/IRO-APRS-BBS
+EnvironmentFile=/etc/iro-aprs/data.env
+ExecStart=/home/cjutting/IRO-APRS-BBS/.venv-web/bin/python aprs-web.py --mode api
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
